@@ -1,10 +1,18 @@
 /* Константа для получения полного пути для сервера. Для выполнения запроса 
 необходимо к API_URL добавить только ендпоинт. */
-export const API_URL = `${import.meta.env.VITE_API_ORIGIN}/api/weblarek`; 
+
+/*export const API_URL = `${import.meta.env.VITE_API_ORIGIN}/api/weblarek`; */
+
+export const API_URL = `https://larek.ffapi.ru/api/weblarek`; 
+/*По неизвестной причине, при использовании варианта выше, по подтверждению логированием: 
+выходит undefinded/api/weblarek вместо нужного*/
+
 
 /* Константа для формирования полного пути к изображениям карточек. 
 Для получения полной ссылки на картинку необходимо к CDN_URL добавить только название файла изображения,
 которое хранится в объекте товара. */
+
+
 export const CDN_URL = `${import.meta.env.VITE_API_ORIGIN}/content/weblarek`;
 
 /* Константа соответствий категорий товара модификаторам, используемым для отображения фона категории. */

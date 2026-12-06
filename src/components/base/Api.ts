@@ -21,6 +21,7 @@ export class Api {
     }
 
     get<T extends object>(uri: string) {
+        console.log('Запрос отправляется на:', this.baseUrl + uri);
         return fetch(this.baseUrl + uri, {
             ...this.options,
             method: 'GET'
