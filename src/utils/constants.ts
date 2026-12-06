@@ -1,9 +1,9 @@
 /* Константа для получения полного пути для сервера. Для выполнения запроса 
 необходимо к API_URL добавить только ендпоинт. */
 
-/*export const API_URL = `${import.meta.env.VITE_API_ORIGIN}/api/weblarek`; */
+export const API_URL = `${import.meta.env.VITE_API_ORIGIN}/api/weblarek`; 
 
-export const API_URL = `https://larek.ffapi.ru/api/weblarek`; 
+/*export const API_URL = `https://larek.ffapi.ru/api/weblarek`; */
 /*По неизвестной причине, при использовании варианта выше, по подтверждению логированием: 
 выходит undefinded/api/weblarek вместо нужного*/
 
