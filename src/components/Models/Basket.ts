@@ -1,48 +1,48 @@
-import {IItem} from '../../types/index';
+import { IItem } from "../../types/index";
 
 export class Basket {
-  private items_array: IItem[]=[];
+  private itemsArray: IItem[] = [];
 
-  constructor() {
-  }
+  constructor() {}
 
   // Добавить товар в корзину
-  add_item(item: IItem): void {
+  addItem(item: IItem): void {
     if (item.price !== null) {
-            this.items_array.push(item)
-        }
+      this.itemsArray.push(item);
+    }
   }
 
   // Убрать товар из корзины
-  remove_item(item_to_remove: IItem): void {
-    this.items_array = this.items_array.filter(item => item.id !== item_to_remove.id)      
+  removeItem(itemToRemove: IItem): void {
+    this.itemsArray = this.itemsArray.filter(
+      (item) => item.id !== itemToRemove.id,
+    );
   }
 
   // Удалить все товары из корзины
-  remove_all_items(): void {
-    this.items_array=[];
+  removeAllItems(): void {
+    this.itemsArray = [];
   }
 
   // Получить количество товаров в корзине
-  count_items(): number {
-    return this.items_array.length;
+  countItems(): number {
+    return this.itemsArray.length;
   }
 
   // Получить список товаров в корзине
-  get_basket_items(): IItem[] {
-    return this.items_array;
+  getBasketItems(): IItem[] {
+    return this.itemsArray;
   }
 
   // Получить общую стоимость товаров в корзине
- get_cost_items(): number {
-     return this.items_array.reduce((total, product) => {
-            return total + (product.price ?? 0)
-        }, 0)
-}
+  getCostItems(): number {
+    return this.itemsArray.reduce((total, product) => {
+      return total + (product.price ?? 0);
+    }, 0);
+  }
 
   // Узнать наличие товара
-  get_item_availability(item_id: string): boolean {
-    return this.items_array.some(item=> item.id===item_id);
+  getItemAvailability(itemId: string): boolean {
+    return this.itemsArray.some((item) => item.id === itemId);
   }
 }
-
