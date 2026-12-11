@@ -12,9 +12,9 @@ export class Catalog {
   }
 
   // Сохранить массив всех товаров
-  saveAllItems(ItemsArray: IItem[]): void {
+  saveAllItems(itemsArray: IItem[]): void {
     const selectedId = this.itemCard?.id;
-    this.itemsArray = ItemsArray;
+    this.itemsArray = itemsArray;
 
     this.itemCard = selectedId ? this.getItemById(selectedId) : undefined;
   }

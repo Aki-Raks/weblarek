@@ -22,11 +22,10 @@ console.log("Массив товаров из локальных данных:",
 const pricedItem = catalogModel.getAllItems().find((item) => item.price !== null);
 
 if (pricedItem) {
-  const selectedItem = catalogModel.getItemById(pricedItem.id);
+  const selectedItem = catalogModel.getItemById(pricedItem.id);  
   if (selectedItem) {
     catalogModel.saveItemCard(selectedItem);
     console.log("Выбранный товар:", catalogModel.getItemCard());
-
     basketModel.addItem(selectedItem);
     console.log("Наличие товара в корзине:", basketModel.getItemAvailability(selectedItem.id));
     console.log("Товаров в корзине:", basketModel.countItems());
@@ -35,14 +34,20 @@ if (pricedItem) {
     basketModel.removeItem(selectedItem);
     console.log("Наличие товара в корзине после удаления:", basketModel.getItemAvailability(selectedItem.id));
     console.log("Корзина после удаления товара:", basketModel.getBasketItems());
+    
+    /*повторное добавление для теста */ 
+    basketModel.addItem(selectedItem);
+    console.log(`Состояние корзины после повторного добавления товара`, basketModel.getBasketItems);
+    console.log("Товаров в корзине:", basketModel.countItems());
+    basketModel.removeAllItems();
+    console.log("Корзина была очищена")
+    console.log("Товаров в корзине:", basketModel.countItems());
+    console.log("Корзина после вновь удаления товара:", basketModel.getBasketItems());
   }
 } else {
   console.log("В apiProducts.items нет товаров с ценой для проверки корзины");
 }
 
-basketModel.removeAllItems();
-console.log("Штук товаров в корзине после полной очистки:", basketModel.countItems());
-console.log("Корзина после полной очистки:", basketModel.getBasketItems());
 
 /* Запрос к серверу и сохранение ответа в ту же модель каталога */
 const api = new Api(API_URL);
