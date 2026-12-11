@@ -22,6 +22,8 @@ export interface IItemList {
 
 export type TPayment = 'card' | 'cash' |''
 
+export type TBuyerErrors = Partial<Record<keyof IBuyer, string>>;
+
 export interface IBuyer {
   payment: TPayment;
   address: string;

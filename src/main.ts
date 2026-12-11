@@ -2,107 +2,72 @@ import "./scss/styles.scss";
 
 import { Catalog } from "./components/Models/Catalog";
 import { Basket } from "./components/Models/Basket";
-
 import { API_URL } from "./utils/constants";
 import { ApiClient } from "./components/base/ApiClient";
 import { Api } from "./components/base/Api";
 import { apiProducts } from "./utils/data";
 import { BuyersData } from "./components/Models/BuyersData";
-import { IBuyer} from "./types";
-
-/*тестирование функциональности класса Каталог*/
-
-const newApi = new Api(API_URL);
-const newApiClient = new ApiClient(newApi);
-let itemListNew;
-
-try {
-  itemListNew = await newApiClient.getItemsList();
-} catch (error) {
-  itemListNew = apiProducts.items;
-}
+import { IBuyer } from "./types";
 
 const catalogModel = new Catalog();
-catalogModel.saveAllItems(itemListNew);
-
-console.log(`Массив товаров из каталога: `, catalogModel.getAllItems());
-
-const idTest = catalogModel.getItemById("854cef69-976d-4c2a-a18c-2aa45046c390");
-
-if (idTest) {
-  catalogModel.saveItemCard(idTest);
-  console.log("Выбранный товар:", catalogModel.getItemCard());
-} else {
-  console.log("Товар не найден");
-}
-
-/*Тестирование функциональности класса Корзина */
 const basketModel = new Basket();
-if (!Array.isArray(itemListNew) || itemListNew.length === 0) {
-  console.log("Список пуст, брать нечего");
+const buyerModel = new BuyersData();
+
+/* Так как иначе, чем переписыванием всего main, обработать одно из замечаний не получилось, поменяла подход построения целиком
+
+Демонстрация методов каталога и корзины на локальных данных apiProducts.items */
+catalogModel.saveAllItems(apiProducts.items);
+console.log("Массив товаров из локальных данных:", catalogModel.getAllItems());
+
+const pricedItem = catalogModel.getAllItems().find((item) => item.price !== null);
+
+if (pricedItem) {
+  const selectedItem = catalogModel.getItemById(pricedItem.id);
+  if (selectedItem) {
+    catalogModel.saveItemCard(selectedItem);
+    console.log("Выбранный товар:", catalogModel.getItemCard());
+
+    basketModel.addItem(selectedItem);
+    console.log("Наличие товара в корзине:", basketModel.getItemAvailability(selectedItem.id));
+    console.log("Товаров в корзине:", basketModel.countItems());
+    console.log("Товары в корзине списком:", basketModel.getBasketItems());
+    console.log("Общая стоимость корзины:", basketModel.getCostItems());
+    basketModel.removeItem(selectedItem);
+    console.log("Наличие товара в корзине после удаления:", basketModel.getItemAvailability(selectedItem.id));
+    console.log("Корзина после удаления товара:", basketModel.getBasketItems());
+  }
 } else {
-  for (const item of itemListNew) {
-    if (item) {
-      basketModel.addItem(item);
-    }
-  }
-
-  console.log("Товары в корзине, всего:", basketModel.countItems(), "штук(а)");
-  console.log("Списком в:", basketModel.getBasketItems());
-  console.log("Общей стоимостью:", basketModel.getCostItems());
-
-  const selectedId = basketModel.getBasketItems()[0]?.id;
-
-  if (selectedId && basketModel.getItemAvailability(selectedId)) {
-    const itemToRemove = basketModel.getBasketItems().find(
-      (item) => item.id === selectedId,
-    );
-    if (itemToRemove) {
-      basketModel.removeItem(itemToRemove);
-      console.log("Выбранный товар успешно удален");
-      console.log(
-        "Корзина после удаления, всего:",
-        basketModel.countItems(),
-        "штук(а)",
-      );
-      console.log(
-        "Корзина после удаления списком:",
-        basketModel.getBasketItems(),
-      );
-    }
-  }
-
-  console.log("Переходим к очистке всей корзины:");
-  basketModel.removeAllItems();
-  console.log(
-    "Товары в корзине после очистки, всего:",
-    basketModel.countItems(),
-    "штук(а)",
-  );
-  console.log("Список после очистки:", basketModel.getBasketItems());
+  console.log("В apiProducts.items нет товаров с ценой для проверки корзины");
 }
 
-const buyerModel = new BuyersData();
+basketModel.removeAllItems();
+console.log("Штук товаров в корзине после полной очистки:", basketModel.countItems());
+console.log("Корзина после полной очистки:", basketModel.getBasketItems());
+
+/* Запрос к серверу и сохранение ответа в ту же модель каталога */
+const api = new Api(API_URL);
+const apiClient = new ApiClient(api);
+
+try {
+  const serverItems = await apiClient.getItemsList();
+  catalogModel.saveAllItems(serverItems);
+  console.log("Массив товаров из каталога после ответа сервера:", catalogModel.getAllItems());
+} catch (error) {
+  console.error("Ошибка при получении товаров с сервера:", error);
+}
+
+/* Проверка модели покупателя */
 const fullBuyerData: IBuyer = {
-  payment: 'cash',
-  email: 'user@example.com',
-  phone: '+79001234567',
-  address: 'проспект Мира 29',
+  payment: "cash",
+  email: "user@example.com",
+  phone: "+79001234567",
+  address: "проспект Мира 29",
 };
 
-
 buyerModel.saveData(fullBuyerData);
-const errors = buyerModel.checkData();
-const hasErrors = Object.keys(errors).length > 0;
+console.log("Данные сохранены и проверены. Вы указали:", buyerModel.getData());
+console.log("Ошибки при заполненных данных:", buyerModel.checkData());
 
-if (!hasErrors) {
-  console.log('Данные сохранены и проверены. Вы указали:', buyerModel.getData());
-  console.log(errors) /*если все корректно то текста на этом этапе не будет*/ 
-  buyerModel.removeAllData();
-  console.log(`Ошибки после удаления данных:`,buyerModel.checkData())
-} else {
-  console.log('Были найдены следующие ошибки:', errors);
-  buyerModel.removeAllData();
-}
-
-
+buyerModel.removeAllData();
+console.log("Данные после очистки:", buyerModel.getData());
+console.log("Ошибки после очистки:", buyerModel.checkData());

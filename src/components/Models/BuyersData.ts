@@ -1,4 +1,4 @@
-import { IBuyer, TPayment } from "../../types/index";
+import { IBuyer, TBuyerErrors, TPayment } from "../../types/index";
 
 export class BuyersData {
   private payment: TPayment = "";
@@ -19,8 +19,8 @@ export class BuyersData {
   }
 
   // Проверка данных покупателя
-  checkData(): Partial<Record<keyof IBuyer, string>> {
-    const errorsMessages: Partial<Record<keyof IBuyer, string>> = {};
+  checkData(): TBuyerErrors {
+    const errorsMessages: TBuyerErrors = {};
 
     if (this.payment.trim().length == 0) {
       errorsMessages.payment = "Не выбран вид оплаты";
